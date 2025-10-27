@@ -11,7 +11,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 echo '📦 Checking out source code...'
-                git branch: 'main', url: 'https://github.com/mohamed-55-iti/git-lab1.git'
+                git branch: 'nodejs-docker-task', url: 'https://github.com/mohamed-55-iti/git-lab1.git'
             }
         }
 
@@ -28,16 +28,13 @@ pipeline {
             steps {
                 echo '🚀 Running Docker container...'
                 script {
-                    // Remove old container if running
                     sh """
                     if [ \$(docker ps -aq -f name=${CONTAINER_NAME}) ]; then
                         docker stop ${CONTAINER_NAME} || true
                         docker rm ${CONTAINER_NAME} || true
                     fi
+                    docker run -d -p ${PORT}:3000 --name ${CONTAINER_NAME} ${IMAGE_NAME}:latest
                     """
-
-                    // Run new container
-                    sh "docker run -d -p ${PORT}:3000 --name ${CONTAINER_NAME} ${IMAGE_NAME}:latest"
                 }
             }
         }
